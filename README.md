@@ -1,36 +1,94 @@
-Clone this repo and set up your environment:
 
-bash
-git clone <your_repo_url>
-cd document-search-llm
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-pip install --upgrade pip
-pip install -r requirements.txt
-Get your OpenAI API key and put it in a .env file:
+# 📄 Document Search with LLM
 
-text
+A document search system combining **BM25** for lexical search and **semantic embeddings** for reranking, powered by **FAISS** and integrated with **LLMs** for summarization.
+
+---
+
+## 🚀 Features
+
+- **Data Preparation** – Clean and chunk your dataset with metadata.
+- **Search** – Two-stage retrieval: BM25 + semantic rerank with Sentence Transformers.
+- **Summarization** – Map-reduce LLM summarization for concise answers.
+- **API & UI** – FastAPI backend and optional Streamlit frontend.
+
+---
+
+## 📦 Installation
+
+1. **Clone the repository**
+   ```bash
+   git clone <your_repo_url>
+   cd document-search-llm
+````
+
+2. **Create a virtual environment**
+
+   ```bash
+   python -m venv venv
+   source venv/bin/activate  # On Windows: venv\Scripts\activate
+   ```
+
+3. **Install dependencies**
+
+   ```bash
+   pip install --upgrade pip
+   pip install -r requirements.txt
+   ```
+
+---
+
+## 🔑 API Key Setup
+
+Create a `.env` file in the project root with your [OpenAI API key](https://platform.openai.com/account/api-keys):
+
+```env
 OPENAI_API_KEY=sk-xxxxxx
-Prepare your data (adjust sample or plug in your own corpus):
+```
 
-bash
+---
+
+## 📂 Data Preparation
+
+Place your `.csv`, `.json`, or `.txt` files in the `data/` folder.
+
+Run the data preparation script:
+
+```bash
 python src/data_prep.py
-Build the search index:
+```
 
-bash
+---
+
+## 📇 Build Search Index
+
+```bash
 python src/search.py
-Run the backend server (FastAPI):
+```
 
-bash
+---
+
+## 🌐 Run the Backend (FastAPI)
+
+```bash
 cd src/app
 uvicorn main:app --reload
-Optional: Use the simple web interface (Streamlit):
+```
 
-bash
+---
+
+## 🖥️ Optional: Run Streamlit Interface
+
+```bash
 cd src/app
 streamlit run streamlit_app.py
-🗂️ Folder Structure
-text
+```
+
+---
+
+## 📁 Project Structure
+
+```
 document-search-llm/
 ├── src/
 │   ├── data_prep.py         # Clean & chunk data
@@ -39,42 +97,67 @@ document-search-llm/
 │   ├── app/
 │       ├── main.py          # FastAPI backend
 │       └── streamlit_app.py # Streamlit frontend (optional)
-├── data/
-├── models/
+├── data/                    # Place your dataset here
+├── models/                  # Trained models & indexes
 ├── requirements.txt
 ├── README.md
 └── .env
-🛠️ How It Works
-Prep and clean your dataset: Remove noise, chunk into pieces, store with metadata.
+```
 
-Search: Fast lexical search (BM25/Elasticsearch) narrows candidates. Then, semantic rerank with embeddings (Sentence Transformers + FAISS) for top results.
+---
 
-Summarize: Retrieved docs are summarized with an LLM (e.g. GPT-4) using a map-reduce approach (first summarize pieces, then combine).
+## ⚙️ How It Works
 
-API & Interface: FastAPI backend and optional Streamlit web UI for easy querying and summaries.
+1. **Prep & Clean Data** – Remove noise, split into chunks, store with metadata.
+2. **Search** – BM25/Elasticsearch narrows results → semantic rerank with FAISS.
+3. **Summarize** – Retrieved docs are summarized via LLM map-reduce.
+4. **Serve** – Query via FastAPI API or Streamlit UI.
 
-💡 Tips for Your Data
-Place your own .csv/.json/txt in data/
+---
 
-Adjust src/data_prep.py to match your file format
+## 📌 API Endpoints
 
-🐞 Troubleshooting
-API Key error? Double-check .env
+### `/search`
 
-Elasticsearch not running? BM25 will default to fallback
+**POST** – Search documents
+Request body:
 
-Summarizer slow? Try using fewer docs or a shorter summary length
+```json
+{
+  "query": "latest machine learning techniques",
+  "top_n": 5
+}
+```
 
-Still stuck? Check Python version (3.8+), reinstall dependencies
+### `/summarize`
 
-📋 Example API Calls
-/search:
-Send a POST request with JSON:
+**POST** – Search and summarize
+Request body:
 
-json
-{ "query": "latest machine learning techniques", "top_n": 5 }
-/summarize:
-Send a POST request with JSON:
+```json
+{
+  "query": "latest machine learning techniques",
+  "top_n": 5,
+  "max_length": 200
+}
+```
 
-json
-{ "query": "latest machine learning techniques", "top_n": 5, "max_length": 200 }
+---
+
+## 💡 Tips for Your Data
+
+* Place your files in `data/`
+* Modify `src/data_prep.py` for custom formats
+* Use smaller datasets for faster summarization
+
+---
+
+## 🐞 Troubleshooting
+
+* **API Key Error** – Check `.env` file.
+* **Elasticsearch not running** – BM25 will fallback automatically.
+* **Summarizer Slow** – Reduce `top_n` or summary length.
+* **Python Version** – Ensure Python **3.8+**.
+
+---
+
